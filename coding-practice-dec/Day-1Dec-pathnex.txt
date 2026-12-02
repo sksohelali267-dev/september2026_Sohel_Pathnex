@@ -1,0 +1,23 @@
+- name: Install Nginx on Sohel server
+  hosts: all
+  become: yes
+
+  tasks:
+    - name: Install Nginx
+      yum:
+        name: nginx
+        state: present
+
+
+# Check Docker version
+docker --version
+
+# Run the first Docker container
+docker run ubuntu echo "Hello Sohel"
+
+
+# Use Ubuntu 22.04 as the base image
+FROM ubuntu:22.04
+
+# Display a welcome message
+CMD ["echo", "Hello Sohel"]
