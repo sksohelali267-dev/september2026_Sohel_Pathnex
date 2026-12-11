@@ -1,0 +1,108 @@
+---
+- name: Install Nginx
+  hosts: all
+  become: yes
+
+  tasks:
+    - name: Install Nginx
+      apt:
+        name: nginx
+        state: present
+        update_cache: yes
+
+    - name: Start and enable Nginx
+      service:
+        name: nginx
+        state: started
+        enabled: yes
+
+provider "aws" {
+  region = "ap-south-1"
+}
+
+resource "aws_instance" "sohel_server" {
+  ami           = "ami-0f5ee92e2d63afc18"
+  instance_type = "t2.micro"
+
+  tags = {
+    Name = "Sohel-Server"
+  }
+}
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: sohel-deployment
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: nginx
+
+  template:
+    metadata:
+      labels:
+        app: nginx
+
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:latest
+          ports:
+            - containerPort: 80
+
+#!/bin/bash
+
+echo "Current Date and Time:"
+date
+
+echo "System Uptime:"
+uptime
+
+pipeline {
+    agent any
+
+    parameters {
+        string(
+            name: 'ENVIRONMENT',
+            defaultValue: 'dev',
+            description: 'Deployment Environment'
+        )
+    }
+
+    environment {
+        INSTITUTE_NAME = "Sohel"
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                git url: 'https://github.com/Pathnex/sample-java-app.git'
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                sh 'echo "Deploying to $ENVIRONMENT by $INSTITUTE_NAME"'
+            }
+        }
+    }
+}
+stages:
+  - deploy
+
+variables:
+  INSTITUTE_NAME: "Sohel"
+  ENVIRONMENT: "dev"
+
+deploy:
+  stage: deploy
+  image: alpine:latest
+
+  script:
+    - echo "Deploying to $ENVIRONMENT by $INSTITUTE_NAME"
+
+
